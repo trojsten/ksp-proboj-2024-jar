@@ -6,24 +6,33 @@
 
 using namespace std;
 
-expected<unsigned, unsigned> Runner::init_player(const string& bot_name, const Map&){
+void Runner::read_player(const string& player){
+    runner::sendCommand("READ PLAYER", {player}, "");
+}
+
+expected<unsigned, unsigned> Runner::init_player(const string& bot_name, const Map& map){
     data_stream payload;
 
     // TODO create payload
     // Map info
+    payload << client::marshall_map(map);
     // Bot id
+    payload << 1;
 
     runner::sendCommand("TO PLAYER" , {bot_name, "Player init"}, payload.str()); 
     runner::Status status;
 
     // get bot class
+    read_player(bot_name);
     data_stream data = runner::read(status);
+    cerr << "RESPONSE: " << data.str() << endl;
     if(status != runner::Status::Ok){
         cerr << "Player " << bot_name << " died during init" << endl;
         return unexpected(1);
     }
     unsigned bot_class_id;
     data >> bot_class_id;
+    cerr << "Player " << bot_name << " selected " << bot_class_id << endl;
     return bot_class_id;
 }
 

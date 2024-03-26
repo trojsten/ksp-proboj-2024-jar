@@ -37,11 +37,18 @@ void Map::print() const{
 
 int main(){
     auto _g = init();
+    cerr << "DONE INIT" << endl;
 
     if(!_g.has_value()){
         cerr << "Error: " << _g.error() << endl;
         return 1;
     }
     Game g = _g.value();
-
+    
+    for(int i = 0;i < 2; i++){
+        g.tick();
+    }
+    
+    runner::sendCommand("END");
+    while(1);
 }
