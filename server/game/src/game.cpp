@@ -151,6 +151,11 @@ void Game::process_bot_turn(const BotID id){
     cerr << "Bot " << bot->get_bot_name() << " is taking is turn\n";
 
     //TODO
+    auto _bot_turn = runner.get_bot_turn(bot, map, bullets, turn);
+    if(!_bot_turn.has_value()){
+        cerr << "Bot " << bot->get_bot_name() << " failed to take turn\n";
+    }
+    Turn bot_turn = _bot_turn.value();
 }
 
 void Game::update_pings(){
