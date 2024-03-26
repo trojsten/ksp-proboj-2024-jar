@@ -29,11 +29,11 @@ data_stream runner::read(Status &s){
 }
 
 void runner::sendCommand(const string command){
-    cout << command << "\n" << dot << endl;
+    cout << command << "\n" << dot << endl << flush;
 }
 
 void runner::sendCommand(const string command, const string &payload){
-    cout << command << "\n" << payload << "\n" << dot << endl;
+    cout << command << "\n" << payload << "\n" << dot << endl << flush;
 }
 
 void runner::sendCommand(const string command,const vector<string> &args, const string &payload){
@@ -47,6 +47,6 @@ void runner::sendCommand(const string command,const vector<string> &args, const 
         cout << "\n" << payload;
         cerr << "\n" << payload;
     }
-    cout << "\n" << dot << endl;
+    cout << "\n" << dot << endl << flush;
     cerr << "\n" << dot << endl;
 }
