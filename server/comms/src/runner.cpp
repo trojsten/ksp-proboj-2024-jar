@@ -145,7 +145,9 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map, co
     payload << client::marshall_my_bot(bot) << "\n";
 
     // Visible points
-    // vector<Point> visible_points = bot->get_visible(map);
+    vector<Point> visible_points = bot->get_visible(map);
+    payload << client::marshall_visible_points(visible_points);
+    cerr << "DONE VISIBLE POINTS" << endl;
 
     // Visible bots
     // Visible bullets
