@@ -17,15 +17,13 @@
 class Game{
 public:
     /// @brief Game constructor
-    /// @param bots list of tuples {bot_name, team_name, bot_id}
+    /// @param bots list of parsed BotNames
     /// @param map
-    Game(const std::vector<std::tuple<std::string, std::string, unsigned>> &bots, const Map &map);
+    Game(const std::vector<BotName> &bots, const Map &map);
 
-    // TODO not implemented
     /// @brief Begin the game.
     void run();
 
-    // TODO not implemented
     /// @brief Process one turn of the game.
     void tick();
 
@@ -52,6 +50,10 @@ public:
     void process_bot_turn(const BotID);
     void update_pings();
     void purge_dead_bots();
+    void process_bot_turn_move(const BotID, const Turn::MoveTurn);
+    void process_bot_turn_shoot(const BotID, const Turn::ShootTurn);
+    void process_bot_turn_ping(const BotID, const Turn::PingPosition);
+    void send_to_observer();
 };
 
 /// @brief Create `Game` object from config

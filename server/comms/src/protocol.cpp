@@ -5,8 +5,6 @@ using namespace runner;
 
 data_stream runner::read(Status &s){
     string status;
-    // cin >> status;
-    // cin.ignore();
     getline(cin, status);
     cerr << "STATUS: " << status << endl;
     if(status == "OK"){

@@ -29,6 +29,12 @@ namespace client{
     string marshall_bullet(const Bullet* bullet){
         data_stream ret;
 
+        // TODO co vsetko chcu vidiet hraci?
+        // position direcition owner_id bot_id
+        ret << bullet->get_position().x << " " << bullet->get_position().y << " "
+            << bullet->get_direction().x << " " << bullet->get_direction().y << " "
+            << bullet->get_owner_id() << " " << bullet->get_bot_id() << "\n";
+
         return ret.str();
     }
 };
@@ -110,10 +116,22 @@ string client::marshall_visible_points(const vector<Point>& points){
 
     // Construct header
     ret << "VISIBLE_POINTS " << points.size() << "\n";
+    for(auto point : points){
+        ret << point.x << " " << point.y << "\n";
+    }
+    return ret.str();
+}
 
-    // Points
-    for(unsigned i = 0; i < points.size(); i++){
-        ret << points[i].x << " " << points[i].y << "\n";
+string client::marshall_pings(const vector<Ping>& pings){
+    data_stream ret;
+
+    // Construct header
+    ret << "PINGS " << pings.size() << "\n";
+
+    // Pings
+    for(unsigned i = 0; i < pings.size(); i++){
+        Point pos = pings[i].get_position();
+        ret << pos.x << " " << pos.y << " " << pings[i].get_value() << " " << pings[i].get_bot() << "\n";
     }
 
     return ret.str();

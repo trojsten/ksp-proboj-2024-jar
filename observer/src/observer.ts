@@ -3,7 +3,10 @@ import pako from 'pako';
 export interface Turn {
     players: Player[];
     map: GameMap;
-    // asi sem pojde mapa / dalsie veci od playera
+    turn: number;
+    bots: BotData[];
+    bullets: BulletData[];
+    pings: PingData[];
 }
 
 export interface Player {
@@ -16,12 +19,43 @@ export interface Player {
 export interface GameMap {
     width: number;
     height: number;
-    data: MapTile[][];
+    tiles: MapTile[][];
 }
 
 export interface MapTile {
-    // ... 
+    type: TileType
 }
+
+export interface BotData {
+    name: string
+    class: string
+    position: Point
+    health: number
+    width: number
+    length: number
+    vision_range: number
+    shoot_cooldown: number
+}
+
+export interface BulletData {
+    position: Point
+    direction: Point
+    owner: number
+}
+
+export interface PingData {
+    position: Point
+    value: number
+    bot: number
+    player: number
+}
+
+interface Point {
+    x: number
+    y: number
+}
+
+export type TileType = 0 | 1 | 2 | 3
 
 interface Score {
     final_score: number;
@@ -33,7 +67,7 @@ interface Score {
 export async function loadGame(file: File | Blob): Promise<Turn[]> {
     const unzipped = pako.inflate(await file.arrayBuffer());
     const json = new TextDecoder().decode(unzipped);
-
+    
     const turns = json.split('\n');
     turns.splice(turns.length - 1, 1);
     return turns.map(turn => JSON.parse(turn));

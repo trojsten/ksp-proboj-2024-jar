@@ -3,6 +3,8 @@
 #include "helper_classes.h"
 #include "bot.h"
 #include "bullet.h"
+#include "protocol.h"
+#include "ping.h"
 #include <expected>
 #include <set>
 
@@ -13,20 +15,25 @@ public:
     /// @brief Sends basic data to bot (map, bot data) and get his class
     /// @param bot Pointer to bot to be initialized
     /// @param map
+    /// @param turn_num
     /// @return Class id or error code
-    std::expected<unsigned, unsigned> init_player(const std::string&, const Map&);
+    std::expected<unsigned, unsigned> init_player(const std::string&, const Map&, unsigned);
 
     /// @brief Sends map data and player data to observer
     /// @param map
     void init_observer(const Map&, const std::vector<Bot*>&);
 
     /// @brief Sends game state to bot, reads his response and parses it
-    /// @param current_bot  
+    /// @param current_bot 
     /// @param map 
-    /// @param bullets 
-    /// @param turn_number 
-    /// @return Parsed turn or error code
-    std::expected<Turn, unsigned> get_bot_turn(const Bot*, const Map&, const std::set<Bullet*>&, unsigned);
+    /// @param visible_bots 
+    /// @param visible_bullets 
+    /// @param pings 
+    /// @param turn_num 
+    /// @return Parsed Turn struct or error code
+    std::expected<Turn, unsigned> get_bot_turn(const Bot*, const Map&, const
+        std::vector<Bot*>&, const std::vector<Bullet*>&, const std::vector<Ping>&,
+        unsigned);
 
     // TODO add pings
     /// @brief Sends turn data to observer
@@ -34,9 +41,16 @@ public:
     /// @param bots
     /// @param bullets
     /// @param pings
-    void send_turn_to_observer(const Map&, const std::vector<Bot*>&, const std::set<Bullet*>&);
+    /// @param turn_num
+    void send_turn_to_observer(const Map&, const std::vector<Bot*>&, const std::set<Bullet*>&, const std::vector<Ping>&, unsigned);
+
+    /// @brief Sends scores after game ends
+    /// @param scores Map of player names and their scores 
+    void send_scores(const std::map<std::string, int>&);
 private:
-    /// @brief Send command to read player
+    /// @brief Request and read response from player
     /// @param player_name 
-    void read_player(const std::string&);
+    /// @param status 
+    /// @return data_stream containing player's response
+    data_stream read_player(const std::string&, runner::Status&);
 };

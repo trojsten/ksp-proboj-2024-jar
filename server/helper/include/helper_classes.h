@@ -33,6 +33,15 @@ struct DeadBot{
     }
 };
 
+struct BotName{
+    std::string name;
+    std::string team;
+    BotID id;
+    
+    BotName(std::string name, std::string team, BotID id)
+        : name(name), team(team), id(id) {}
+};
+
 struct Turn{
     struct MoveTurn{
         unsigned short x;
@@ -58,6 +67,6 @@ struct Turn{
     };
     Turn() : move(std::nullopt), shoot(std::nullopt), ping(std::nullopt) {};
     std::optional<MoveTurn> move;
-    std::optional<MoveTurn> shoot;
+    std::optional<ShootTurn> shoot;
     std::optional<PingPosition> ping;
 };
