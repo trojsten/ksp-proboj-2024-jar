@@ -137,7 +137,7 @@ void Game::spawn_bot(const DeadBot& dead_bot){
 
     switch(bot_class){
         case 0:
-            bot = new ShooterBot(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, Point(0, 0));
+            bot = new ShooterBot(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, Point(4, 4));
             break;
         default:
             cerr << "Invalid bot class, spawning failed\n";
@@ -178,7 +178,8 @@ void Game::process_bot_turn_move(const BotID id, const Turn::MoveTurn turn) {
     if(!response.has_value()) {
         const char* errors[] = {"too far", "blocked by wall", "blocked by another bot"};
 
-        cerr << "Bot " << bot->get_bot_name() << " failed to move: " << errors[response.error()] << "\n";
+        cerr << response.error() << endl;
+        cerr << "Bot " << bot->get_bot_name() << " failed to move: " << errors[response.error()-1] << "\n";
 
         return;
     }

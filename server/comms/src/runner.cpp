@@ -9,7 +9,9 @@ using namespace std;
 data_stream Runner::read_player(const string& player, runner::Status& status){
     runner::sendCommand("READ PLAYER", {player}, "");
     data_stream data = runner::read(status);
+    #ifdef D_COMMS
     cerr << "DATA: " << data.str() << endl;
+    #endif
     return data;
 }
 
