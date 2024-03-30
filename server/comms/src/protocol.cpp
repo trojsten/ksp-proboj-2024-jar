@@ -51,13 +51,14 @@ void runner::sendCommand(const string command,const vector<string> &args, const 
         cerr << " " << s;
         #endif
     }
+    cout << "\n";
     if(payload != ""){
-        cout << "\n" << payload;
+        cout << payload;
         #ifdef D_COMMS
         cerr << "\n" << payload;
         #endif
     }
-    cout << "\n" << dot << endl << flush;
+    cout << dot << endl << flush;
     #ifdef D_COMMS
     cerr << "\n" << dot << endl;
     #endif
