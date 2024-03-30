@@ -17,9 +17,7 @@ int main(){
     while(1){
         data_stream data = get_data();
         cout << 0 << "\n"
-        //<< 0 << "\n"
-        //<< 0 << "\n"
         << "." << endl;
-        cerr << data.str() << endl;
+        cerr << data.str() << "--end--" << endl;
     }
 }
