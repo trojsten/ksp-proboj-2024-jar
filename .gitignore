@@ -6,4 +6,6 @@ config.json
 games.json    
 players/testing/echo
 players/testing/move
-players/rust/target
+players/rust
+game
+.idea
