@@ -19,7 +19,7 @@ pub struct Point{
 }
 
 pub enum BotClass{
-    ShooterBot = 0
+    ShooterBot = 1
 }
 
 impl TryFrom<u32> for BotClass{
@@ -113,8 +113,8 @@ fn read_map(_lines : usize) -> Map {
 
         fields.push(vec![]);
 
-        for tile in str.trim().chars(){
-            let value : u32 = tile.to_digit(10).expect("Non-number character in map.");
+        for tile in str.trim().split(" "){
+            let value : u32 = tile.parse().expect("Invalid character in map.");
             let tp = TileType::try_from(value).expect("Illegal tile type in map.");
 
             fields[i].push(tp);
