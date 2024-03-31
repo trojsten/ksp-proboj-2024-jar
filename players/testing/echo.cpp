@@ -16,7 +16,7 @@ data_stream get_data(){
 int main(){
     while(1){
         data_stream data = get_data();
-        cout << 0 << "\n"
+        cout << 1 << "\n"
         << "." << endl;
         cerr << data.str() << "--end--" << endl;
     }

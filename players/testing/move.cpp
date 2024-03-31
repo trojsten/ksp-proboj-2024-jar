@@ -20,7 +20,7 @@ int main(){
         string type;
         data >> type;
         if(type == "INIT")
-            cout << 0 << "\n";
+            cout << 1 << "\n";
         else{
             cout << "MOVE " << ++cur_x << " " << cur_y << endl;
         }
