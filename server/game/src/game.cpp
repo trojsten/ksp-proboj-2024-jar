@@ -12,16 +12,26 @@ using namespace std;
 Game::Game(const vector<BotName> &bot_names, const Map& map)
     : map(map), bot_positions(map.get_width(), map.get_height()), runner(Runner()){
 
+        auto rd = std::random_device {};
+        auto rng = std::default_random_engine {rd()};
+
+        auto bot_names_cp = bot_names;
+
+        std::shuffle(bot_names_cp.begin(), bot_names_cp.end(), rng);
+
         std::map<std::string, PlayerID> player_ids;
         
         unsigned player_ctr = 0;
+        unsigned bot_ctr = 0;
         
-        for(auto& [bot, owner, id] : bot_names){
-            if(player_ids.contains(owner)){
+        for(auto& [bot, owner, team_id] : bot_names_cp){
+
+            cerr << "Bot named " << bot << " owned by " << owner << "_" << team_id << ", ID: " << bot_ctr << endl;
+            if(!player_ids.contains(owner)){
                 player_ids[owner] = (PlayerID) player_ctr++;
             }
 
-            dead_bots.emplace(id, player_ids[owner], bot, owner, 0);
+            dead_bots.emplace((BotID)bot_ctr++ , player_ids[owner], bot, owner, 0);
             
         }
 
@@ -181,9 +191,9 @@ void Game::process_bot_turn_move(const BotID id, const Turn::MoveTurn turn) {
     auto response = bot->move(dest, map, bot_positions);
 
     if(!response.has_value()) {
-        const char* errors[] = {"too far", "blocked by wall", "blocked by another bot"};
+        const char* errors[] = {"unused", "too far", "blocked by wall", "blocked by another bot"};
 
-        cerr << "Bot " << bot->get_bot_name() << " failed to move: " << errors[response.error() - 1] << "\n";
+        cerr << "Bot " << bot->get_bot_name() << " failed to move: " << errors[response.error()] << "\n";
 
         return;
     }
@@ -201,7 +211,7 @@ void Game::process_bot_turn_shoot(const BotID id, const Turn::ShootTurn turn) {
     auto response = bot->shoot(dest);
 
     if(!response.has_value()) {
-        const char* errors[] = {"cooldown"};
+        const char* errors[] = {"unused", "cooldown"};
 
         cerr << "Bot " << bot->get_bot_name() << " failed to shoot: " << errors[response.error()] << "\n";
 
