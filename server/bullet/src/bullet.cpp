@@ -5,14 +5,17 @@
 unsigned Bullet::id_counter = 0;
 
 Bullet::Bullet(const Point& source, const Point& target, float damage,
-               PlayerID owner_id, BotID bot_id, float speed)
+               PlayerID owner_id, BotID bot_id, float speed, unsigned lifetime)
     : source(source),
       target(target),
       damage(damage),
       owner_id(owner_id),
       bot_id(bot_id),
       speed(speed),
-      bullet_id((BulletID) id_counter++)
+      bullet_id((BulletID) id_counter++),
+      alive(true),
+        remaining_turns(lifetime)
+
 
 {
 
@@ -27,12 +30,14 @@ std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
     std::vector<BotID> hit_bots;
 
     auto blocking_lambda = [&](Point p) { return map.blocks_bullets(p); };
-    std::vector<Point> hit_squares =
-        ray_marching(source, get_square(), target, blocking_lambda, speed);
-    // TODO fix this, currently always flies from the same spot
-    // TODO speed is float but raymarching only eats int
-
+    std::vector<Point> hit_squares = get_hit_squares(blocking_lambda);
+        
     for (Point p : hit_squares) {
+        if(map.blocks_bullets(p)) {
+            alive = false;
+            break;
+        }
+
         if (!bot_positions.contains_bot(p)) continue;
 
         BotID bot_id = bot_positions.get_bot(p).value();
@@ -44,10 +49,28 @@ std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
         hit_bots.push_back(bot_id);
     }
 
-    remaining_range = std::max(0.0f, remaining_range - speed);
+    remaining_turns--;
+
+    if(remaining_turns <= 0) alive = false;
+
     position += direction;
     
     return hit_bots;
+}
+
+std::vector<Point> Bullet::get_hit_squares(std::function<bool(const Point&)> isBlocked){
+    Point current = get_square();
+    Vec2D bullet_finish_pos = position + direction;
+    Point bullet_finish_pos_rounded = Point((int)round(bullet_finish_pos.x), (int)round(bullet_finish_pos.y));
+    return ray_marching(current, bullet_finish_pos_rounded, target, get_reduced_direction(), isBlocked);
+}
+
+Point Bullet::get_reduced_direction() const{
+    Point dir = target - source;
+    int _gcd = gcd(dir.x, dir.y);
+    if(_gcd == 0)
+        return Point(0,0);
+    return dir/_gcd;
 }
 
 Bullet::~Bullet() {}
