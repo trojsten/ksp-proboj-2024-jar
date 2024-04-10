@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::io;
 use scan_rules::{let_readln, scanner::Word};
 use crate::bot::Bot;
@@ -9,13 +9,15 @@ pub enum TileType{
     Empty = 0,
     Wall = 1,
     Water = 2,
-    Bush = 3
+    Bush = 3,
+    Spawn = 4,
+    Zone = 5
 }
 
 #[derive(Hash, PartialEq, Eq)]
 pub struct Point{
-    pub x : usize,
-    pub y : usize
+    pub x : i32,
+    pub y : i32
 }
 
 pub enum BotClass{
@@ -39,14 +41,26 @@ impl TryFrom<u32> for TileType{
             x if x==TileType::Wall as u32 => Ok(TileType::Wall),
             x if x==TileType::Water as u32 => Ok(TileType::Water),
             x if x==TileType::Bush as u32 => Ok(TileType::Bush),
+            x if x==TileType::Spawn as u32 => Ok(TileType::Spawn),
+            x if x==TileType::Zone as u32 => Ok(TileType::Zone),
+            _ => Err(())
+        }
+    }
+}
+
+impl TryFrom<u32> for BulletClass{
+    type Error = ();
+    fn try_from(value: u32) -> Result<Self, Self::Error> {
+        match value{
+            x if x==BulletClass::BasicBullet as u32 => Ok(BulletClass::BasicBullet),
             _ => Err(())
         }
     }
 }
 pub struct Map{
-    width : usize,
-    height : usize,
-    fields : Vec<Vec<TileType>>
+    pub width : usize,
+    pub height : usize,
+    pub fields : HashMap<Point, TileType>
 }
 
 impl Map{
@@ -54,23 +68,23 @@ impl Map{
         Map{
             width : 0,
             height : 0,
-            fields : vec![]
+            fields : HashMap::new()
         }
     }
 }
 
 impl Map{
-    fn get_field(&self, x : usize, y : usize) -> TileType{
-        self.fields[y][x]
+    fn get_field(&self, position : Point) -> TileType{
+        self.fields[&position]
     }
 }
 
 pub struct MyBot{
-    class : BotClass,
-    team_id : u32,
-    position : Point,
-    hp : u32,
-    shoot_cooldown : u32
+    pub class : BotClass,
+    pub team_id : u32,
+    pub position : Point,
+    pub hp : u32,
+    pub shoot_cooldown : u32
 }
 
 impl MyBot{
@@ -86,38 +100,78 @@ impl MyBot{
 }
 
 pub struct OtherBot {
-    position : Point,
-    class : BotClass,
-    team_id : u32
+    pub position : Point,
+    pub class : BotClass,
+    pub team_id : u32
+}
+
+pub enum BulletClass{
+    BasicBullet = 1
 }
 
 pub struct Bullet{
-    // TODO
+    pub position : Point,
+    pub direction : Point,
+    pub target : Point,
+    pub speed : f32,
+    pub ttl : u32,
+    pub damage : f32,
+    pub bullet_type : BulletClass,
+    pub team_id : u32
 }
 
 pub struct Ping{
-    position : Point,
-    value : u32,
-    bot_id : u32
+    pub position : Point,
+    pub value : u32,
+    pub bot_id : u32
+}
+
+pub struct SpawnPoint{
+    pub position : Point,
+    pub team_id : u32
+}
+pub struct SpawnInfo{
+    pub bot_id : u32,
+    pub team_id : u32,
+    pub spawn_positions : Vec<SpawnPoint>
+}
+
+impl SpawnInfo {
+    fn new() -> Self{
+        Self{
+            bot_id : 0,
+            team_id : 0,
+            spawn_positions : Vec::new()
+        }
+    }
+}
+
+pub struct Zone{
+    pub center : Point,
+    pub radius : u32,
+    pub score : u32
 }
 
 fn read_map(_lines : usize) -> Map {
     let_readln!(let width : usize, let height : usize);
 
-    let mut fields : Vec<Vec<TileType>> = vec![];
+    let mut fields = HashMap::new();
 
-    for i in 0..height{
+    for x in 0..height{
         let mut str = String::new();
 
         io::stdin().read_line(&mut str).expect("Could not read map line");
 
-        fields.push(vec![]);
-
-        for tile in str.trim().split(" "){
+        for (y, tile) in str.trim().split(" ").enumerate(){
             let value : u32 = tile.parse().expect("Invalid character in map.");
             let tp = TileType::try_from(value).expect("Illegal tile type in map.");
 
-            fields[i].push(tp);
+            let x : i32 = x.try_into().unwrap();
+            let y : i32 = y.try_into().unwrap();
+
+            let pos = Point{x, y};
+
+            fields.insert(pos, tp);
         }
     }
 
@@ -129,7 +183,7 @@ fn read_map(_lines : usize) -> Map {
 }
 
 fn read_my_bot(_lines : usize) -> MyBot{
-    let_readln!(let x : usize, let y : usize, let class_id : u32, let team_id : u32);
+    let_readln!(let x : i32, let y : i32, let class_id : u32, let team_id : u32);
     let_readln!(let hp : u32);
     let_readln!(let shoot_cooldown : u32);
 
@@ -149,7 +203,7 @@ fn read_visible_positions(lines : usize) -> HashSet<Point>{
     let mut res = HashSet::new();
 
     for _ in 0..lines{
-        let_readln!(let x : usize, let y : usize);
+        let_readln!(let x : i32, let y : i32);
 
         let pt = Point{x,y};
         res.insert(pt);
@@ -170,15 +224,41 @@ fn read_bots(lines : usize) -> Vec<OtherBot> {
 }
 
 fn read_bot() -> OtherBot {
-    let_readln!(let x : usize, let y : usize, let class_id : u32, let team_id : u32);
+    let_readln!(let x : i32, let y : i32, let class_id : u32, let team_id : u32);
 
     let class = BotClass::try_from(class_id).expect("Invalid class id.");
     let position = Point{x,y};
     OtherBot {position, class, team_id}
 }
 
-fn read_bullets(_lines : usize) -> Vec<Bullet>{
-    let res = vec![];
+fn read_bullets(lines : usize) -> Vec<Bullet>{
+    let mut res = vec![];
+
+    for _ in 0..lines{
+        let_readln!(let curx : i32, let cury : i32 , let dirx : i32,
+            let diry : i32, let targetx : i32, let targety : i32,
+            let speed : f32, let ttl : u32, let damage : f32,
+            let bullet_type : u32, let team_id : u32);
+
+        let position = Point{x : curx, y : cury};
+        let direction = Point{x : dirx, y : diry};
+        let target = Point{x : targetx, y : targety};
+
+        let bullet_type = BulletClass::try_from(bullet_type).expect("Invalid bullet class");
+
+        let bullet = Bullet{
+            position,
+            direction,
+            target,
+            speed,
+            ttl,
+            damage,
+            bullet_type,
+            team_id
+        };
+
+        res.push(bullet);
+    }
     res
 }
 
@@ -186,7 +266,7 @@ fn read_pings(lines : usize) -> Vec<Ping>{
     let mut res = vec![];
 
     for _ in 0..lines{
-        let_readln!(let x : usize, let y : usize, let value : u32, let bot_id : u32);
+        let_readln!(let x : i32, let y : i32, let value : u32, let bot_id : u32);
 
         let position = Point{x,y};
 
@@ -198,6 +278,45 @@ fn read_pings(lines : usize) -> Vec<Ping>{
     res
 }
 
+fn read_zones(lines : usize) -> Vec<Zone>{
+    let mut res = vec![];
+
+    eprintln!("{lines}");
+
+    for _ in 0..lines{
+        let_readln!(let x : i32, let y : i32, let radius : u32, let score : u32);
+        eprintln!("{lines} {x} {y} {radius} {score}");
+
+        let center = Point{x,y};
+
+        let zone = Zone{center, radius, score};
+
+        res.push(zone);
+    }
+    res
+}
+
+fn read_spawn_info(lines : usize) -> SpawnInfo{
+    let mut spawn_positions = vec![];
+
+    let_readln!(let bot_id : u32, let team_id : u32);
+
+    for _ in 0..lines-1{
+        let_readln!(let x : i32, let y : i32, let team_id : u32);
+
+        let position = Point{x,y};
+
+        let spawn = SpawnPoint{position, team_id};
+
+        spawn_positions.push(spawn);
+    }
+    SpawnInfo{
+        bot_id,
+        team_id,
+        spawn_positions
+    }
+}
+
 pub struct World{
     map : Map,
     my_bot : MyBot,
@@ -205,6 +324,8 @@ pub struct World{
     bots : Vec<OtherBot>,
     bullets : Vec<Bullet>,
     pings : Vec<Ping>,
+    spawn_info : SpawnInfo,
+    zones : Vec<Zone>,
     round : u32
 }
 
@@ -217,14 +338,18 @@ impl World{
             bots: Vec::new(),
             bullets: Vec::new(),
             pings: Vec::new(),
+            spawn_info : SpawnInfo::new(),
+            zones : Vec::new(),
             round: 0
         }
     }
 }
 
 
-fn parse_init() -> Map{
+fn parse_init() -> (Map, SpawnInfo, Vec<Zone>){
     let mut map : Option<Map> = Option::None;
+    let mut spawn_info = Option::None;
+    let mut zones = Option::None;
 
     loop{
         let mut s = String::new();
@@ -237,18 +362,24 @@ fn parse_init() -> Map{
 
         match tp.as_str(){
             "MAP" => map = Some(read_map(lines)),
+            "SPAWN_INFO" => spawn_info = Some(read_spawn_info(lines)),
+            "ZONES" => zones = Some(read_zones(lines)),
             _ => ()
         }
 
     }
 
     let map = map.expect("No map received");
-    map
+    let spawn_info = spawn_info.expect("No spawn info received");
+    let zones = zones.expect("Zones not received");
+    (map, spawn_info, zones)
 }
 
 fn process_init(bot : &mut Bot, world : &mut World, turn : u32){
-    let map = parse_init();
+    let (map, spawn_info, zones) = parse_init();
     world.map = map;
+    world.spawn_info = spawn_info;
+    world.zones = zones;
     world.round = turn;
     let class = bot.init(&world.map, turn);
     let class_id = class as u32;
@@ -276,6 +407,7 @@ fn parse_turn(world : &mut World, round_number : u32){
             "VISIBLE_BULLETS" => world.bullets = read_bullets(lines),
             "MAP" => world.map = read_map(lines),
             "PINGS" => world.pings = read_pings(lines),
+            "ZONES" => world.zones = read_zones(lines),
             _ => ()
         }
 
