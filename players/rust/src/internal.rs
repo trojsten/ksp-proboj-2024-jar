@@ -281,8 +281,11 @@ fn read_pings(lines : usize) -> Vec<Ping>{
 fn read_zones(lines : usize) -> Vec<Zone>{
     let mut res = vec![];
 
+    eprintln!("{lines}");
+
     for _ in 0..lines{
         let_readln!(let x : i32, let y : i32, let radius : u32, let score : u32);
+        eprintln!("{lines} {x} {y} {radius} {score}");
 
         let center = Point{x,y};
 
@@ -298,7 +301,7 @@ fn read_spawn_info(lines : usize) -> SpawnInfo{
 
     let_readln!(let bot_id : u32, let team_id : u32);
 
-    for _ in 0..lines{
+    for _ in 0..lines-1{
         let_readln!(let x : i32, let y : i32, let team_id : u32);
 
         let position = Point{x,y};
@@ -404,6 +407,7 @@ fn parse_turn(world : &mut World, round_number : u32){
             "VISIBLE_BULLETS" => world.bullets = read_bullets(lines),
             "MAP" => world.map = read_map(lines),
             "PINGS" => world.pings = read_pings(lines),
+            "ZONES" => world.zones = read_zones(lines),
             _ => ()
         }
 
