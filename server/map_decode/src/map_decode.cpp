@@ -37,6 +37,16 @@ expected<Map, unsigned> decode_map(string filename){
                 return unexpected(tile.error());
             }
             ret.tiles[r][c] = tile.value().first;
+            switch(tile.value().first){
+                case TileType::ZONE:
+                    ret.zone_info.push_back({Point(c, r), tile.value().second});
+                    break;
+                case TileType::SPAWN:
+                    ret.spawn_info.push_back({Point(c, r), tile.value().second});
+                    break;
+                default:
+                    break;
+            }
         }
     }
     return ret;

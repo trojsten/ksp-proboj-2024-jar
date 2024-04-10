@@ -1,22 +1,22 @@
 # Komunikačný protokol
 
-POZOR súradnice ľavého dolného políčka sú (0, 0) a x-ová súradnica rastie smerom doprava a y-ová smerom hore.
+POZOR súradnice ľavého horného políčka sú (0, 0) a x-ová súradnica rastie smerom doprava a y-ová smerom dole.
 
 ## Client <-> Server
 
-Komunikácia zo serverom prebieha prostredníctvom štandardného vstupu a výstupu. Každá správa sa končí znakom `.` na samostatnom riadku.
+Komunikácia so serverom prebieha prostredníctvom štandardného vstupu a výstupu. Každá správa sa končí znakom `.` na samostatnom riadku.
 
 Komunikáciu v každom kole začína server (niektoré kolá ale môže vášho clienta vynechať, lebo sa respawnuje). Jeho správa sa začína jedným z dvoch riadkov.
 
 ### Init
 
-Ak je prvý riadok vstupu `INIT #kolo`, tak váš klient sa ide oživovať. Za týmto riadkom nasleduje niekoľko blokov, každý začína headerom v tvare `HEADER #počet_ďalších_riadkov`. Tieto bloky popisujú to, ako vyzerá mapa, kto sú botovy spoluhráči a jeho id. Správa sa končí riadkom obsahujúcim `.`.
+Ak je prvý riadok vstupu `INIT #kolo`, tak váš klient sa ide oživovať. Za týmto riadkom nasleduje niekoľko blokov, každý začína headerom v tvare `HEADER #počet_ďalších_riadkov`. Tieto bloky popisujú to, ako vyzerá mapa, kde sú zóny a podobné. Správa sa končí riadkom obsahujúcim `.`.
 
-Správa obsahuje bloky Map (v tomto poradí, ale nespoliehajte sa na to radšej, môžu pribudnúť ďalšie bloky).
+Správa obsahuje bloky Map, Spawn Info a Zones (v tomto poradí, ale nespoliehajte sa na to radšej, môžu pribudnúť ďalšie bloky).
 
 Server od vás očakáva ako správu len class id bota, na ktorého sa chce váš client v hre zmeniť. Teda môže vyzerať napríklad takto:
 ```
-0
+1
 .
 ```
 
@@ -24,7 +24,7 @@ Server od vás očakáva ako správu len class id bota, na ktorého sa chce vá�
 
 Ak je prvý riadok vstupu `TURN #kolo`, tak váš klient má spraviť ťah. Za týmto riadkom nasleduje niekoľko blokov, každý sa rovnako ako v `INIT` začína headerom. Tieto bloky obsahujú informácie o hre, teda ktoré políčka, botov a náboje client vidí, aký je jeho stav (životy a prebíjanie). Správa končí riadkom obsahujúcim `.`.
 
-Správa obsahuje bloky My bot, visible points, visible points, visible bullets a pings. (v tomto poradí ale nespoliehajte sa na to radšej, nejaké bloky asi pribudnú).
+Správa obsahuje bloky My Bot, Visible Points, Visible Bots, Visible Bullets, Pings a Zones. (v tomto poradí ale nespoliehajte sa na to radšej, nejaké bloky asi pribudnú).
 
 Server od vás očakáva niekoľko riadkov, ktoré popisujú, aké akcie váš client chce vykonať. Ak sa na výstupe nachádza nejaká akcia viac krát, tak sa vykoná **len prvá**. Tieto akcie sú 3:
 - `MOVE x y` bot sa chce poknúť na políčko so súradnicami `x y`
@@ -40,6 +40,8 @@ Header `MAP #počet_riadkov`. Nasleduje riadok `width height`, ktorý špecifiku
 - 1 = `WALL`
 - 2 = `WATER`
 - 3 = `BUSH`
+- 4 = `SPAWN`
+- 5 = `ZONE`
 
 #### My bot
 
@@ -55,13 +57,27 @@ Header `VISIBLE_BOTS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, na k
 
 #### Visible bullets
 
-Header `VISIBLE_BULLETS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, každý z nich reprezentuje jeden náboj, na ktorý client dovidí (ešte nie je špecifikované)
+Header `VISIBLE_BULLETS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, každý z nich reprezentuje jeden náboj, na ktorý client dovidí. Náboj je reprezentovaný 9 číslami `cur_x cur_y dir_x dir_y target_x target_y speed ttl damage bullet_type team_id`.
+- `cur_x cur_y` súradnice, na ktorých sa náboj aktuálne nachádza. Typ: 32 bitový float.
+- `dir_x dir_y` rozdiel `source - target` v základnom tvare (teda `gcd(dir_x, dir_y) = 1`), potrebné na výpočet dráhy náboja. Typ: int
+- `target_x target_y` políčko, na ktoré bol náboj pôvodne vystrelený, potrebné na výpočet dráhy náboja. Náboj toto políčko môže aj preletieť. Typ: int
+- `speed` počet políčok, ktoré prejde náboj za jedno kolo. Typ: 32 bitový float
+- `ttl` ticks to live, počet tickov, ktoré ešte bude tento náboj existovať.
+- `damage` Typ: 32 bitový float
+- `bullet_type` typ náboja
+- `team_id` id tímu, ktorý tento náboj vystrelil
 
 #### Pings
 
 Header `PINGS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, na každom z nich je štvorica čísel `x y value bot_id`, teda na políčko so súradnicami `x y` v minulom kole pridal bot `bot_id` z vášho týmu číslo `value`.
 
+#### Spawn info
 
+Header `SPAWN_INFO #počet_riadkov`. Nasleduje riadok na ktorom sú 2 čísla `bot_id team_id`, `bot_id` reprezentuje poradové číslo bota v tíme (teda 0 až 4) a `team_id` je unikátne číslo určené tímu vášho clienta. Na zvyšných riadkoch sú informácie o spawn pointoch vo forme `x y team_id`, teda na políčku so súradnicami `x y` sa spawnuje bot týmu `team_id`.
+
+#### Zones
+
+Header `ZONES #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, na každom z nich sú štyri čisla `x y radius score`, teda táto zóna má stred políčko so súradnicami `x y` má polomer `radius` a dáva `score` bodov.
 
 ## Server -> Observer
 
@@ -97,9 +113,10 @@ Observer dostáva pred začiatkom hry a na konci každého kola stav hry repreze
             {
                 "position" : [float x, float y],
                 "direction" : [float x, float y],
-                "owner" : int
+                "owner" : int,
+                "id" : int
             }
-
+            ...
         ],
         "pings" : [
             {

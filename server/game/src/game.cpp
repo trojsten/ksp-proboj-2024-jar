@@ -6,6 +6,7 @@
 #include "shooter_bot.h"
 #include "helper_classes.h"
 #include "ping.h"
+#include "string"
 
 using namespace std;
 
@@ -51,9 +52,16 @@ void Game::run() {
         bot_ptrs.push_back(bot);
     }
     runner.init_observer(map, bot_ptrs);
+
+    spawn_zones();
 }
 
 void Game::game_end() {
+    std::map<std::string, int> scores;
+    for(auto& [id, player]:players) {
+        scores[player.get_name()] = player.get_score();
+    }
+    runner.send_scores(scores);
 }
 
 void Game::tick(){
@@ -77,9 +85,27 @@ void Game::send_to_observer() {
     for(auto& [id, bot] : bots){
         bot_ptrs.push_back(bot);
     }
-    // TODO construct vector of all pings
     vector<Ping> pings;
+
+    #ifdef SHOW_PINGS_IN_OBSERVER
+        for(auto& [id, player] : players) {
+            auto players_pings = player.get_pings();
+            pings.insert(pings.end(), players_pings.begin(), players_pings.end());
+        }
+    #endif
+
     runner.send_turn_to_observer(map, bot_ptrs, bullets, pings, turn);
+}
+
+void Game::spawn_zones() {
+    // TODO magic constant 5 - zone radius
+    constexpr unsigned ZONE_RADIUS = 5;
+
+    unsigned zone_id_ctr = 1;
+    for(auto [position, score] : map.get_zone_info()) {
+        auto zone = Zone(position, ZONE_RADIUS, zone_id_ctr++, score);
+        zones.push_back(zone);
+    }
 }
 
 
@@ -120,12 +146,11 @@ void Game::process_respawns(){
 void Game::process_zones(){
     for(auto& zone : zones){
         auto points = zone.tick(bot_positions);
-        
-        for(auto& [bot_id, pts] : points){
-            PlayerID owner = bots[bot_id]->get_owner();
-            players[owner].add_score(pts);
+
+        for(auto &[player, pts] : points) {
+            players[player].add_score(pts);
         }
-        
+
     }
 }
 
@@ -133,7 +158,8 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     
     cerr << "Spawning bot " << dead_bot.bot_name << " for player " << players[dead_bot.owner_id].get_name() << "\n";
     
-    auto res = runner.init_player(dead_bot.bot_name, map, turn);
+    // TODO remove placeholder 0
+    auto res = runner.init_player(dead_bot.bot_name, 0, 0, map, zones, turn);
     if(!res.has_value()){
         cerr << "Bot initialization failed\n";
         return;
@@ -211,7 +237,7 @@ void Game::process_bot_turn_shoot(const BotID id, const Turn::ShootTurn turn) {
     auto response = bot->shoot(dest);
 
     if(!response.has_value()) {
-        const char* errors[] = {"unused", "cooldown"};
+        const char* errors[] = {"unused", "cooldown", "attempt to shoot at own position"};
 
         cerr << "Bot " << bot->get_bot_name() << " failed to shoot: " << errors[response.error()] << "\n";
 
@@ -227,7 +253,6 @@ void Game::process_bot_turn_shoot(const BotID id, const Turn::ShootTurn turn) {
 
 void Game::process_bot_turn_ping(const BotID id, const Turn::PingPosition turn) {
     // TODO should there be any conditions for pinging?
-    // TODO should opponents be able to see pings in log? might spoil
 
     constexpr unsigned MAX_PING_VALUE = 10;
 
@@ -236,7 +261,9 @@ void Game::process_bot_turn_ping(const BotID id, const Turn::PingPosition turn) 
     const PlayerID owner = bot->get_owner();
 
     if(turn.value > MAX_PING_VALUE){
+        #ifdef SHOW_PINGS_IN_OBSERVER
         cerr << "Bot " << bot->get_bot_name() << " tried to ping with value " << turn.value << " which is too high\n";
+        #endif
         return;
     }
 
@@ -244,7 +271,9 @@ void Game::process_bot_turn_ping(const BotID id, const Turn::PingPosition turn) 
 
     players[owner].add_ping(dst, turn.value, id);
 
+#ifdef SHOW_PINGS_IN_OBSERVER
     cerr << "Bot " << bot->get_bot_name() << " pinged at " << dst.x << ", " << dst.y << " with value " << turn.value << "\n";
+#endif
 }
 
 void Game::process_bot_turns(){
@@ -267,10 +296,11 @@ void Game::process_bot_turn(const BotID id){
     // TODO add just spawned bullets
     vector<Bullet*> visible_bullets = bot->get_visible_bullets(map, bullets);
 
-    // TODO get pings
-    vector<Ping> pings;
+    Player& player = players[bot->get_owner()];
 
-    auto response = runner.get_bot_turn(bot, map, visible_bots, visible_bullets, pings, turn);
+    vector<Ping> pings = player.get_pings();
+
+    auto response = runner.get_bot_turn(bot, map, visible_bots, visible_bullets, pings, zones, turn);
 
     if(!response.has_value()) {
         cerr << "Invalid turn response - code " << response.error() << "\n";
@@ -306,6 +336,9 @@ void Game::process_bot_turn(const BotID id){
 
         process_bot_turn_ping(id, ping);
     }
+
+    // TODO determine when to call tick
+    bot->tick();
 }
 
 void Game::update_pings(){
