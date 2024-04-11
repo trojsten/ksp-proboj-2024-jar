@@ -109,8 +109,13 @@ pub enum BulletClass{
     BasicBullet = 1
 }
 
+pub struct Vec2D{
+    pub x : f32,
+    pub y : f32
+}
+
 pub struct Bullet{
-    pub position : Point,
+    pub position : Vec2D,
     pub direction : Point,
     pub target : Point,
     pub speed : f32,
@@ -235,12 +240,12 @@ fn read_bullets(lines : usize) -> Vec<Bullet>{
     let mut res = vec![];
 
     for _ in 0..lines{
-        let_readln!(let curx : i32, let cury : i32 , let dirx : i32,
+        let_readln!(let curx : f32, let cury : f32 , let dirx : i32,
             let diry : i32, let targetx : i32, let targety : i32,
             let speed : f32, let ttl : u32, let damage : f32,
             let bullet_type : u32, let team_id : u32);
 
-        let position = Point{x : curx, y : cury};
+        let position = Vec2D{x : curx, y : cury};
         let direction = Point{x : dirx, y : diry};
         let target = Point{x : targetx, y : targety};
 
