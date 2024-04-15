@@ -10,7 +10,7 @@ namespace ShooterBotStats {
     constexpr unsigned short SHOOT_COOLDOWN = 3;
     constexpr unsigned short BULLET_SPEED = 4;
     constexpr float BULLET_DAMAGE = 25;
-    constexpr unsigned BULLET_LIFETIME = 5;
+    constexpr unsigned BULLET_LIFETIME = 100;
 }
 
 std::expected<Bot *, unsigned> ShooterBot::make(const std::string &name, const BotID bot_id, const PlayerID owner_id,

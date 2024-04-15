@@ -58,6 +58,7 @@ class Bullet {
 
     /// @brief Get type of bullet
     virtual int get_type() const = 0;
+    Point get_source() const {return source;}
 
     /// @brief Destructor
     virtual ~Bullet() = 0;

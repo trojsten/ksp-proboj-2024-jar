@@ -103,7 +103,7 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map,
     for(auto p : _visible_points)
         if(map.is_inside(p)) visible_points.push_back(p);
 
-    payload << client::marshall_visible_points(visible_points);
+    //payload << client::marshall_visible_points(visible_points);
 
     // Visible bots
     payload << client::marshall_visible_bots(bots);

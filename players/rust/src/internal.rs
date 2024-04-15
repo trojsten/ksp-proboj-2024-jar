@@ -20,6 +20,17 @@ pub struct Point{
     pub y : i32
 }
 
+impl<'a, 'b> std::ops::Add<&'b Point> for &'a Point {
+    type Output = Point;
+
+    fn add(self, other: &'b Point) -> Point {
+        Point {
+            x: self.x + other.x,
+            y: self.y + other.y,
+        }
+    }
+}
+
 pub enum BotClass{
     ShooterBot = 1
 }
@@ -323,15 +334,15 @@ fn read_spawn_info(lines : usize) -> SpawnInfo{
 }
 
 pub struct World{
-    map : Map,
-    my_bot : MyBot,
-    visible_positions : HashSet<Point>,
-    bots : Vec<OtherBot>,
-    bullets : Vec<Bullet>,
-    pings : Vec<Ping>,
-    spawn_info : SpawnInfo,
-    zones : Vec<Zone>,
-    round : u32
+    pub map : Map,
+    pub my_bot : MyBot,
+    pub visible_positions : HashSet<Point>,
+    pub bots : Vec<OtherBot>,
+    pub bullets : Vec<Bullet>,
+    pub pings : Vec<Ping>,
+    pub spawn_info : SpawnInfo,
+    pub zones : Vec<Zone>,
+    pub round : u32
 }
 
 impl World{

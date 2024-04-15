@@ -18,7 +18,7 @@ int main(){
     }
     Game g = _g.value();
     g.run();
-    for(int i = 0;i < 20;i++)
+    for(int i = 0;i < 100;i++)
         g.tick();
     runner::sendCommand("END");
     while(1);
