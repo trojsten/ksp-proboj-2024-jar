@@ -494,7 +494,7 @@ impl PingTurn{
         let x = self.position.x;
         let y = self.position.y;
         let value = self.value;
-        println!("SHOOT {x} {y} {value}");
+        println!("PING {x} {y} {value}");
     }
 
     pub fn new(position : Point, value : u32) -> Self{
