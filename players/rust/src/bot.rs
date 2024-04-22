@@ -62,6 +62,10 @@ pub struct Bot{
 }
 
 fn bfs(map : &Walkable, start : Point, end : Point) -> Vec<Point>{
+    if(start == end){
+        return vec![start];
+    }
+
     let mut queue = Vec::new();
     let mut visited = vec![vec![false; map.width as usize]; map.height as usize];
     let mut parent = vec![vec![Point{x:0, y:0}; map.width as usize]; map.height as usize];
