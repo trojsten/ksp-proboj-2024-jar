@@ -14,16 +14,28 @@ pub enum TileType{
     Zone = 5
 }
 
-#[derive(Hash, PartialEq, Eq)]
+impl TileType{
+    pub fn is_walkable(&self) -> bool{
+        match self{
+            TileType::Empty => true,
+            TileType::Bush => true,
+            TileType::Spawn => true,
+            TileType::Zone => true,
+            _ => false
+        }
+    }
+}
+
+#[derive(Hash, PartialEq, Eq, Clone, Copy)]
 pub struct Point{
     pub x : i32,
     pub y : i32
 }
 
-impl<'a, 'b> std::ops::Add<&'b Point> for &'a Point {
+impl std::ops::Add<Point> for Point {
     type Output = Point;
 
-    fn add(self, other: &'b Point) -> Point {
+    fn add(self, other: Point) -> Point {
         Point {
             x: self.x + other.x,
             y: self.y + other.y,
@@ -85,8 +97,11 @@ impl Map{
 }
 
 impl Map{
-    fn get_field(&self, position : Point) -> TileType{
+    pub fn get_field(&self, position : Point) -> TileType{
         self.fields[&position]
+    }
+    pub fn is_valid(&self, position : Point) -> bool{
+        position.x >= 0 && position.x < self.width as i32 && position.y >= 0 && position.y < self.height as i32
     }
 }
 
@@ -173,12 +188,12 @@ fn read_map(_lines : usize) -> Map {
 
     let mut fields = HashMap::new();
 
-    for x in 0..height{
+    for y in 0..height{
         let mut str = String::new();
 
         io::stdin().read_line(&mut str).expect("Could not read map line");
 
-        for (y, tile) in str.trim().split(" ").enumerate(){
+        for (x, tile) in str.trim().split(" ").enumerate(){
             let value : u32 = tile.parse().expect("Invalid character in map.");
             let tp = TileType::try_from(value).expect("Illegal tile type in map.");
 
