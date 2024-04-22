@@ -11,7 +11,6 @@
 
 using namespace std;
 
-// TODO handle turn_limit and seed
 Game::Game(const vector<BotName> &bot_names, const Map& map, int turn_limit, int seed)
     : map(map), bot_positions(map.get_width(), map.get_height()), runner(Runner()), turn_limit(turn_limit){
 
@@ -93,7 +92,6 @@ void Game::tick(){
     
     cerr << "\n\n Turn " << turn << "\n\n";
     
-    // TODO decide order of actions
     process_bullets();
     process_respawns();
     process_zones();
@@ -119,7 +117,11 @@ void Game::send_to_observer() {
         }
     #endif
 
-    runner.send_turn_to_observer(map, bot_ptrs, bullets, pings, turn);
+    std::map<string, int> scores;
+    for(auto& [id, player]:players) {
+        scores[player.get_name()] = player.get_score();
+    }
+    runner.send_turn_to_observer(map, bot_ptrs, bullets, pings, scores, turn);
 }
 
 void Game::spawn_zones() {
@@ -186,8 +188,10 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     
     cerr << "Spawning bot " << dead_bot.bot_name << " for player " << players[dead_bot.owner_id].get_name() << "\n";
     
-    // TODO remove placeholder 0
-    auto res = runner.init_player(dead_bot.bot_name, 0, 0, map, zones, turn);
+    // TODO make spawn_info
+    std::vector<std::pair<Point, int>> spawn_info;
+
+    auto res = runner.init_player(dead_bot.bot_name, (int)dead_bot.owner_id, map, zones, spawn_info, turn);
     if(!res.has_value()){
         cerr << "Bot initialization failed\n";
         return;
@@ -196,8 +200,6 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     unsigned bot_class = res.value();
 
     expected<Bot*,unsigned> bot;
-    
-    // TODO generate bot spawn position (and replace the current Point(0, 0) with it)
     
     Point spawn_position = spawn_positions.get_position(dead_bot.bot_id);
 
@@ -341,8 +343,13 @@ void Game::process_bot_turn(const BotID id){
 
     auto turn = response.value();
 
-    // TODO reorder move types
-    // TODO decide if shooting and moving should be possible at the same time
+    // process shooting
+
+    if(turn.shoot.has_value()) {
+        auto shoot = turn.shoot.value();
+
+        process_bot_turn_shoot(id, shoot);
+    }
 
     // process moving
 
@@ -353,13 +360,6 @@ void Game::process_bot_turn(const BotID id){
 
     }
 
-    // process shooting
-
-    if(turn.shoot.has_value()) {
-        auto shoot = turn.shoot.value();
-
-        process_bot_turn_shoot(id, shoot);
-    }
 
     // process pinging
 
@@ -369,7 +369,6 @@ void Game::process_bot_turn(const BotID id){
         process_bot_turn_ping(id, ping);
     }
 
-    // TODO determine when to call tick
     bot->tick();
 }
 

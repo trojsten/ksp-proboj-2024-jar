@@ -38,7 +38,7 @@ namespace observer{
     string marshall_bot(const Bot* bot){
         stringstream ss;
         ss << "{\"name\":\"" << bot->get_bot_name() << "\""
-        << ",\"class\":\"" << bot->get_class() << "\""  // TODO mozno class_id
+        << ",\"class\":\"" << bot->get_class() << "\""
         << ",\"position\":" << marshall_point(bot->get_position())
         << ",\"health\":" << bot->get_health()
         << ",\"width\":" << bot->get_width()
@@ -129,6 +129,21 @@ string observer::marshall_zones(const vector<Zone>& zones){
     for(unsigned i = 0;i < zones.size();i++){
         ss << marshall_zone(zones[i]);
         if(i != zones.size() - 1)
+            ss << ",";
+    }
+    ss << "]";
+    return ss.str();
+}
+
+string observer::marshall_scores(const map<string, int>& scores){
+    stringstream ss;
+    ss << "[";
+    for(auto it = scores.begin(); it != scores.end(); it++){
+        ss << "{";
+        ss << "\"player\":\"" << it->first << "\",";
+        ss << "\"score\":" << it->second;
+        ss << "}";
+        if(it != --scores.end())
             ss << ",";
     }
     ss << "]";
