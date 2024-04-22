@@ -162,12 +162,12 @@ fn read_map(_lines : usize) -> Map {
 
     let mut fields = HashMap::new();
 
-    for x in 0..height{
+    for y in 0..height{
         let mut str = String::new();
 
         io::stdin().read_line(&mut str).expect("Could not read map line");
 
-        for (y, tile) in str.trim().split(" ").enumerate(){
+        for (x, tile) in str.trim().split(" ").enumerate(){
             let value : u32 = tile.parse().expect("Invalid character in map.");
             let tp = TileType::try_from(value).expect("Illegal tile type in map.");
 
