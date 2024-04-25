@@ -26,7 +26,7 @@ impl TileType{
     }
 }
 
-#[derive(Hash, PartialEq, Eq, Clone, Copy)]
+#[derive(Hash, PartialEq, Eq, Clone, Copy, Debug)]
 pub struct Point{
     pub x : i32,
     pub y : i32
@@ -157,10 +157,13 @@ pub struct Ping{
     pub bot_id : u32
 }
 
+#[derive(Debug)]
 pub struct SpawnPoint{
     pub position : Point,
     pub team_id : u32
 }
+
+#[derive(Debug)]
 pub struct SpawnInfo{
     pub bot_id : u32,
     pub team_id : u32,

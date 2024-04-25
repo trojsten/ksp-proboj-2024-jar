@@ -34,19 +34,6 @@ impl Walkable{
                 }
             }
         }
-
-        for y in 0..self.height{
-            for x in 0..self.width{
-                eprint!("{}", if self.walkable[y][x]{" "}else{"X"});
-            }
-            eprintln!();
-        }
-        for y in 0..map.height{
-            for x in 0..map.width{
-                eprint!("{}", if map.get_field(Point{x: x as i32, y: y as i32}).is_walkable(){" "}else{"X"});
-            }
-            eprintln!();
-        }
     }
     pub fn is_inside(&self, point : Point) -> bool{
         point.x >= 0 && point.x < self.width as i32 && point.y >= 0 && point.y < self.height as i32
@@ -107,16 +94,15 @@ impl Bot{
 
     pub fn turn(&mut self, world : &World) -> Turn{
         let my_pos = &world.my_bot.position;
+        eprintln!("Spawn info {:?}", world.spawn_info);
         let dirs = vec![Point{x:1, y:0}, Point{x:-1, y:0}, Point{x : 0, y : 1}, Point{x : 0, y : -1}];
-        if(!self.walkable.is_walkable(Point{x : 10,y : 60})){
-            eprintln!("Not walkable");
-        }
-        let next_pos = bfs(&self.walkable, *my_pos, Point{x: 10, y: 60})[0];
-        eprintln!("Next pos: {:?} {:?} {:?}", next_pos.x, next_pos.y, self.walkable.is_walkable(next_pos));
+        let dest = world.spawn_info.spawn_positions[0].position;
+        // let next_pos = bfs(&self.walkable, *my_pos, dest)[0];
+        let next_pos = *my_pos + *dirs.choose(&mut self.rng).unwrap();
         let move_turn = Option::Some(MoveTurn::new(next_pos));
-        let shoot_turn = Option::Some(ShootTurn::new(Point{x: self.rng.gen_range(1..100), y: self.rng.gen_range(1..100)}));
+        // let shoot_turn = Option::Some(ShootTurn::new(dest));
+        let shoot_turn = Option::Some(ShootTurn::new(Point{x: 50, y: 59}));
         let ping_turn = Option::Some(PingTurn::new(Point{x: self.rng.gen_range(1..10), y: self.rng.gen_range(1..10)}, self.rng.gen_range(1..6)));
-        //let shoot_turn = Option::Some(ShootTurn::new(Point{x: 50, y: 59}));
         Turn{
             move_turn,
             shoot_turn,
