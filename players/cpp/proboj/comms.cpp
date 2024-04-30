@@ -53,9 +53,12 @@ MyBot read_my_bot(int lines){
     int x, y;
     int class_id, team_id, hp, shoot_cooldown;
     if (!(std::cin >> x >> y >> class_id >> team_id >> hp >> shoot_cooldown)){
+        std::cerr << ' ' << x << ' ' << y << ' ' << class_id << ' ' << team_id << ' ' << hp << ' ' << shoot_cooldown << std::endl;
         std::cerr << "Missing bot arguments\n";
         exit(6);
     }
+    std::cerr << ' ' << x << ' ' << y << ' ' << class_id << ' ' << team_id << ' ' << hp << ' ' << shoot_cooldown << std::endl;
+
     Point position(x ,y);
     if (!check<BotClass>(class_id)){
         std::cerr << "Illegal bot class\n";
