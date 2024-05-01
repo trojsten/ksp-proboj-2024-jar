@@ -1,7 +1,11 @@
 #include <iostream>
 #include <vector>
+#include <string>
+#include <cmath>
+#include <unordered_set>
 #include "bot.h"
-#include "internal.h"
+#include "proboj.h"
+#include "comms.h"
 
 int main(){
     Bot bot;
@@ -9,8 +13,9 @@ int main(){
     while(1){
         std::string tp;
         int turn_id;
-        if(scanf("%s %d", &tp, &turn_id) != 2 || tp.compare("END") == 0){
-            break;
+        if(!(std::cin >> tp >> turn_id)){
+            std::cerr << "Unexpected line " << tp << " " << turn_id << std::endl;
+            return 1;    
         }
         if (tp.compare("INIT") == 0){
             process_init(bot, world, turn_id);
