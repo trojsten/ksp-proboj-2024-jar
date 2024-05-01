@@ -1,5 +1,5 @@
 import Konva from "konva";
-import { BulletData, loadImage } from "./observer";
+import { BotClass, BulletData, loadImage } from "./observer";
 import Playback from "./playback";
 import { MAP_CELLSIZE } from "./map";
 
@@ -18,6 +18,13 @@ function init() {
     })
 }
 init()
+
+const bulletImages: Record<BotClass, string> = {
+    'HealerBot': './syringe.png',
+    'BomberBot': './bomb.png',
+    'MinerBot': './mine.png',
+    'ShooterBot': './bullet.png'
+}
 
 export class Bullet {
     shape: Konva.Group
